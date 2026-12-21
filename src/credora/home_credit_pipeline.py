@@ -30,12 +30,23 @@ def aggregate_numeric(path, prefix, cols, chunksize=150_000):
     for chunk in pd.read_csv(path, usecols=use, chunksize=chunksize, low_memory=False):
         for c in use[1:]:
             chunk[c] = pd.to_numeric(chunk[c], errors="coerce")
-        agg = chunk.groupby("SK_ID_CURR")[use[1:]].agg(["mean", "min", "max", "sum"])
-        agg.columns = [f"{prefix}_{c}_{stat}" for c, stat in agg.columns]
-        agg[f"{prefix}_records"] = chunk.groupby("SK_ID_CURR").size()
-        parts.append(agg)
-        del chunk, agg
-    combined = pd.concat(parts).groupby(level=0).sum(min_count=1)
+        grouped = chunk.groupby("SK_ID_CURR")[use[1:]].agg(["sum", "count", "min", "max"])
+        grouped.columns = [f"{c}__{stat}" for c, stat in grouped.columns]
+        grouped[f"{prefix}_records"] = chunk.groupby("SK_ID_CURR").size()
+        parts.append(grouped)
+        del chunk, grouped
+    combined = pd.concat(parts).groupby(level=0).agg({
+        **{f"{c}__sum": "sum" for c in use[1:]},
+        **{f"{c}__count": "sum" for c in use[1:]},
+        **{f"{c}__min": "min" for c in use[1:]},
+        **{f"{c}__max": "max" for c in use[1:]},
+        f"{prefix}_records": "sum"
+    })
+    for c in use[1:]:
+        combined[f"{prefix}_{c}_mean"] = combined[f"{c}__sum"] / combined[f"{c}__count"].replace(0, np.nan)
+        combined.rename(columns={f"{c}__min": f"{prefix}_{c}_min",
+                                 f"{c}__max": f"{prefix}_{c}_max"}, inplace=True)
+        combined.drop(columns=[f"{c}__sum", f"{c}__count"], inplace=True)
     return combined
 
 def aggregate_bureau_balance():
