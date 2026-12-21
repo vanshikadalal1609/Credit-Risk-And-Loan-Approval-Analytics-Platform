@@ -61,3 +61,16 @@ artifacts/         generated outputs (gitignored)
 sql/               database schema and analytics queries
 documentation/     methodology and data caveats
 ```
+
+
+## Home Credit Default Risk (multi-table dataset)
+
+A dedicated pipeline for the official Kaggle Home Credit competition is available separately from the original retail-lending schema:
+
+- Pipeline: [src/credora/home_credit_pipeline.py](src/credora/home_credit_pipeline.py)
+- Google Colab notebook: [Open Credora Home Credit in Colab](https://colab.research.google.com/github/vanshikadalal1609/Credit-Risk-And-Loan-Approval-Analytics-Platform/blob/main/notebooks/04_home_credit_end_to_end_colab.ipynb)
+- Dataset source: [Kaggle Home Credit Default Risk](https://www.kaggle.com/competitions/home-credit-default-risk/data)
+
+The notebook downloads the competition data using Kaggle credentials stored in Colab Secrets, clones this repository, and runs the multi-table pipeline. Required files: application_train.csv, application_test.csv, bureau.csv, bureau_balance.csv, previous_application.csv, installments_payments.csv.gz, credit_card_balance.csv and POS_CASH_balance.csv.
+
+Outputs include validation metrics, feature importance, test-set probability submissions and provisional applicant risk bands. The test set has no labels, so only validation metrics are reported. The expanded pipeline has been committed but still needs to be executed in Colab with Kaggle access and sufficient RAM before its results can be called verified. Risk bands are illustrative, not a lending policy.
