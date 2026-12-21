@@ -44,7 +44,7 @@ def build_model_frame(data_dir: str) -> pd.DataFrame:
     df["application_year"] = df["application_date"].dt.year
     df["application_month"] = df["application_date"].dt.month
     # Remove direct identifiers, outcome, and post-decision variables.
-    drop = [c for c in LEAKAGE_COLUMNS if c in df.columns]
+    drop = [c for c in LEAKAGE_COLUMNS if c in df.columns and c not in {"application_id", "customer_id"}]
     df = df.drop(columns=drop)
     # Never use raw DOB or free-text identity fields. Keep only numeric and
     # low-cardinality business categories; the pipeline handles encoding.
