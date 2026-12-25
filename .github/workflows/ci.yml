@@ -15,4 +15,4 @@ jobs:
       - run: python -m pip install --upgrade pip
       - run: pip install pandas numpy scikit-learn joblib pytest
       - run: python -m compileall -q src dashboard
-      - run: pytest -q
+      - run: python -m pytest -q
